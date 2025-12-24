@@ -8,13 +8,101 @@ using (PubContext context = new PubContext())
     context.Database.EnsureCreated();
 }
 
+SkipAndTakeAuthors();
+
+
+//AddSomeMoreAuthors();
+
+
+void AddSomeMoreAuthors()
+{
+    var authors = new List<Author>
+    {
+        new Author { FirstName = "Emily", LastName = "Bronte" },
+        new Author { FirstName = "Charles", LastName = "Dickens" },
+        new Author { FirstName = "Leo", LastName = "Tolstoy" },
+        new Author { FirstName = "Fyodor", LastName = "Dostoevsky" },
+        new Author { FirstName = "Virginia", LastName = "Woolf" },
+        new Author { FirstName = "George", LastName = "Orwell" },
+        new Author { FirstName = "Harper", LastName = "Lee" },
+        new Author { FirstName = "J.K.", LastName = "Rowling" },
+        new Author { FirstName = "J.R.R.", LastName = "Tolkien" },
+        new Author { FirstName = "Agatha", LastName = "Christie" },
+        new Author { FirstName = "Masrk", LastName = "Twaind" },
+        new Author { FirstName = "Janes", LastName = "Austens" }
+    };
+    using PubContext context = new PubContext();
+    context.Authors.AddRange(authors);
+    context.SaveChanges();
+}
+
+
+
+void SkipAndTakeAuthors()
+{
+    using var context = new PubContext();
+    var groupSize = 2;
+    for (int pageIndex = 0; pageIndex < 5; pageIndex++)
+    {
+        Console.WriteLine($"Page {pageIndex + 1}:");
+        var authors = context.Authors
+            .OrderBy(a => a.LastName)
+            .ThenBy(a => a.FirstName)
+            .Skip(pageIndex * groupSize)
+            .Take(groupSize)
+            .ToList();
+        foreach (var author in authors)
+        {
+            Console.WriteLine($"{author.Id}: {author.FirstName} {author.LastName}");
+        }
+        Console.WriteLine();
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+//QueryFilters();
+
+void QueryFilters()
+{
+    // default securely
+
+    var firstName = "Jane";
+    using var context = new PubContext();
+    var authors = context.Authors.Where(a => a.FirstName == "Jane").ToList();
+    authors = context.Authors.Where(a => a.FirstName == firstName).ToList();
+    authors = context.Authors.Where(a => EF.Functions.Like(a.LastName, "M%")).ToList();
+    var filter = "M%";
+    authors = context.Authors.Where(a => EF.Functions.Like(a.LastName, filter)).ToList();
+    filter = "M";
+    authors = context.Authors.Where(a => a.LastName.Contains(filter)).ToList();
+
+}
+
+
+
+
+
+
+
+
+
 //GetAuthors();
 //AddAuthor();
 //GetAuthors();
 
-AddAuthorWithBook();
-AddAuthorWithBook1();
-GetAuthorsWithBooks();
+//AddAuthorWithBook();
+//AddAuthorWithBook1();
+//GetAuthorsWithBooks();
 
 void GetAuthorsWithBooks()
 {
